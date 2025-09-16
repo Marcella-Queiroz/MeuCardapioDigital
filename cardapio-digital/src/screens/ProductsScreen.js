@@ -8,7 +8,7 @@ import {
   RefreshControl,
   StyleSheet,
   Button,
-  TextInput, // adicione
+  TextInput, // Alteração: Importação do TextInput para campo de pesquisa
 } from 'react-native';
 import { useProducts } from '../hooks/useProducts';
 import ProductCard from '../components/ProductCard';
@@ -17,7 +17,8 @@ export default function ProductsScreen() {
   const { items, loading, error, reload } = useProducts();
   const [search, setSearch] = useState('');
 
-  // Filtrar produtos por nome ou ID
+  // Alteração: Implementei o filtro dos produtos pelo nome ou ID digitado.
+  // Motivo: Exibir apenas o produto correspondente à pesquisa do usuário.
   const filteredItems = items.filter(item => {
     if (!search) return true;
     const searchLower = search.toLowerCase();
@@ -66,7 +67,8 @@ export default function ProductsScreen() {
         <Button title="Recarregar" onPress={reload} />
       </View>
 
-      {/* Campo de pesquisa */}
+      {/* Alteração: Adicionei o campo de pesquisa usando TextInput. */}
+      {/* Motivo: Permitir ao usuário pesquisar produtos pelo nome ou ID, conforme solicitado na atividade. */}
       <View style={styles.searchContainer}>
         <TextInput
           style={styles.searchInput}

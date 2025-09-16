@@ -1,3 +1,5 @@
+// Alteração: Removi a obrigatoriedade do campo 'id' no payload e passei a gerar o ID automaticamente.
+// Motivo: O ID deve ser auto-incrementado pelo backend, conforme solicitado na atividade.
 import DataService from '../services/DataService.js';
 import Product from '../models/produtoModel.js';
 import { isPositiveInt, normalizeSku, validateNewProductPayload, validateUpdateProductPayload } from '../utils/validators.js';
@@ -49,7 +51,8 @@ export const createProduct = async (req, res) => {
     return res.status(409).json({ success: false, message: 'Já existe produto com este SKU.' });
   }
 
-  // Gerar novo ID auto-incremental
+  // Alteração: Gerar novo ID auto-incremental
+  // Motivo: O ID agora é gerado automaticamente pelo backend
   const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
 
   const newProduct = new Product({
@@ -129,7 +132,11 @@ export const deleteProduct = async (req, res) => {
 };
 
 /** GET /products/search?name= */
+// Alteração: Criei o endpoint de pesquisa por nome de produto.
+// Motivo: Permitir buscar produtos pelo nome, conforme solicitado na atividade.
 export const searchProductsByName = async (req, res) => {
+  // Alteração: Implementação da busca por nome
+  // Motivo: Atender requisito de pesquisa por nome de produto
   const { name } = req.query;
   if (!name || name.trim().length === 0) {
     return res.status(400).json({ success: false, message: 'Informe o nome para pesquisa.' });

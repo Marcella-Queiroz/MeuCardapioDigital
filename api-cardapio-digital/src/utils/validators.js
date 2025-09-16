@@ -4,15 +4,17 @@ export const isPositiveInt = (value) =>
   export const normalizeSku = (sku) =>
     String(sku || '').trim().toUpperCase();
   
-  export const validateNewProductPayload = (body) => {
-    const errors = [];
-  
-    if (!body.name || String(body.name).trim().length === 0) errors.push('name é obrigatório.');
-    if (body.price === undefined || isNaN(Number(body.price))) errors.push('price é obrigatório e deve ser numérico.');
-    if (!body.sku || String(body.sku).trim().length === 0) errors.push('sku é obrigatório.');
-  
-    return errors;
-  };
+// Alteração: Removi a validação obrigatória do campo 'id' no payload.
+// Motivo: O ID agora é gerado automaticamente pelo backend.
+export const validateNewProductPayload = (body) => {
+  const errors = [];
+
+  if (!body.name || String(body.name).trim().length === 0) errors.push('name é obrigatório.');
+  if (body.price === undefined || isNaN(Number(body.price))) errors.push('price é obrigatório e deve ser numérico.');
+  if (!body.sku || String(body.sku).trim().length === 0) errors.push('sku é obrigatório.');
+
+  return errors;
+};
   
   export const validateUpdateProductPayload = (body) => {
     const errors = [];
