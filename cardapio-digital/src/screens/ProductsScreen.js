@@ -1,5 +1,4 @@
-// src/screens/ProductsScreen.js
-import React from 'react';
+import React, { useState } from 'react';
 import {
   SafeAreaView,
   View,
@@ -9,12 +8,24 @@ import {
   RefreshControl,
   StyleSheet,
   Button,
+  TextInput, // adicione
 } from 'react-native';
 import { useProducts } from '../hooks/useProducts';
 import ProductCard from '../components/ProductCard';
 
 export default function ProductsScreen() {
   const { items, loading, error, reload } = useProducts();
+  const [search, setSearch] = useState('');
+
+  // Filtrar produtos por nome ou ID
+  const filteredItems = items.filter(item => {
+    if (!search) return true;
+    const searchLower = search.toLowerCase();
+    return (
+      item.name.toLowerCase().includes(searchLower) ||
+      String(item.id) === search
+    );
+  });
 
   // Carregamento inicial
   if (loading && items.length === 0) {
@@ -55,6 +66,16 @@ export default function ProductsScreen() {
         <Button title="Recarregar" onPress={reload} />
       </View>
 
+      {/* Campo de pesquisa */}
+      <View style={styles.searchContainer}>
+        <TextInput
+          style={styles.searchInput}
+          placeholder="Pesquisar por nome ou ID..."
+          value={search}
+          onChangeText={setSearch}
+        />
+      </View>
+
       {/* Se houver erro durante um refresh, mas já temos dados, mostra um aviso */}
       {!!error && items.length > 0 && (
         <View style={styles.bannerError}>
@@ -63,15 +84,15 @@ export default function ProductsScreen() {
       )}
 
       <FlatList
-        data={items}
+        data={filteredItems}
         keyExtractor={(item) => String(item.id)}
         renderItem={({ item }) => <ProductCard product={item} />}
         contentContainerStyle={
-          items.length === 0 ? styles.listEmpty : styles.list
+          filteredItems.length === 0 ? styles.listEmpty : styles.list
         }
         ListEmptyComponent={
           <View style={{ alignItems: 'center', padding: 24 }}>
-            <Text>Nenhum produto cadastrado.</Text>
+            <Text>Nenhum produto encontrado.</Text>
           </View>
         }
         refreshControl={
@@ -117,4 +138,17 @@ const styles = StyleSheet.create({
     borderColor: '#ffcccc',
   },
   bannerErrorText: { color: '#b30000', fontSize: 12 },
+  searchContainer: {
+    paddingHorizontal: 16,
+    marginBottom: 8,
+  },
+  searchInput: {
+    backgroundColor: '#fff',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    fontSize: 15,
+    borderWidth: 1,
+    borderColor: '#ddd',
+  },
 });

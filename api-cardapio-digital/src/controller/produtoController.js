@@ -42,19 +42,18 @@ export const createProduct = async (req, res) => {
   }
 
   const products = await dataService.readAll();
-  const id = Number(req.body.id);
   const skuNorm = normalizeSku(req.body.sku);
 
   // Regras de negócio
-  if (products.some((p) => p.id === id)) {
-    return res.status(409).json({ success: false, message: 'Já existe produto com este ID.' });
-  }
   if (products.some((p) => normalizeSku(p.sku) === skuNorm)) {
     return res.status(409).json({ success: false, message: 'Já existe produto com este SKU.' });
   }
 
+  // Gerar novo ID auto-incremental
+  const newId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
+
   const newProduct = new Product({
-    id,
+    id: newId,
     name: req.body.name,
     price: req.body.price,
     sku: skuNorm,
@@ -127,4 +126,17 @@ export const deleteProduct = async (req, res) => {
   await dataService.writeAll(products);
 
   return res.json({ success: true, message: 'Produto removido com sucesso.', data: removed });
+};
+
+/** GET /products/search?name= */
+export const searchProductsByName = async (req, res) => {
+  const { name } = req.query;
+  if (!name || name.trim().length === 0) {
+    return res.status(400).json({ success: false, message: 'Informe o nome para pesquisa.' });
+  }
+  const products = await dataService.readAll();
+  const filtered = products.filter(p =>
+    p.name.toLowerCase().includes(name.toLowerCase())
+  );
+  return res.json({ success: true, data: filtered });
 };
